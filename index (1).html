@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MedCite AI — Medical Research Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+/* ─── CONFIG: paste your n8n webhook URL below ─────────────────────── */
+/* Edit WEBHOOK_URL in the script section at the bottom of this file    */
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --green:    #0F6E56;
+  --green-mid:#1D9E75;
+  --green-lt: #E1F5EE;
+  --green-dk: #083D2F;
+  --blue:     #1A56A0;
+  --blue-lt:  #EBF2FC;
+  --purple:   #5B3FA6;
+  --purple-lt:#F0ECFF;
+  --coral:    #C0392B;
+  --coral-lt: #FDECEA;
+  --dark:     #0D1117;
+  --dark2:    #161B22;
+  --dark3:    #1C2128;
+  --mid:      #4A5568;
+  --muted:    #8A94A6;
+  --border:   #E2E8F0;
+  --surface:  #F8FAF9;
+  --white:    #FFFFFF;
+  --font-serif:"DM Serif Display",Georgia,serif;
+  --font-sans: "DM Sans",system-ui,sans-serif;
+  --radius:   12px;
+  --shadow:   0 2px 16px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 40px rgba(0,0,0,.12),0 2px 12px rgba(0,0,0,.08);
+}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-sans);
+  background:var(--surface);
+  color:var(--dark);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ─── HEADER ─────────────────────────────────────────────────────────── */
+header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(13,17,23,0.97);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  padding:0 32px;
+  height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--font-serif);font-size:1.25rem;color:var(--white);
+  text-decoration:none;letter-spacing:-.01em;
+}
+.logo-dot{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--green-mid),var(--green));
+  display:grid;place-items:center;
+  flex-shrink:0;
+}
+.logo-dot svg{width:16px;height:16px}
+.logo span{color:var(--green-mid)}
+.header-badge{
+  font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--green-mid);border:1px solid rgba(29,158,117,.3);
+  padding:4px 10px;border-radius:20px;
+}
+
+/* ─── HERO ───────────────────────────────────────────────────────────── */
+.hero{
+  background:var(--dark);
+  padding:72px 24px 64px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 50%, rgba(15,110,86,.18) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 80% 30%, rgba(29,158,117,.1) 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%);
+  pointer-events:none;
+}
+.hero-inner{max-width:760px;margin:0 auto;position:relative;z-index:1;text-align:center}
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--green-mid);
+  border:1px solid rgba(29,158,117,.3);border-radius:20px;
+  padding:5px 14px;margin-bottom:28px;
+}
+.eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--green-mid);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+h1{
+  font-family:var(--font-serif);
+  font-size:clamp(2rem,5vw,3.2rem);
+  color:var(--white);
+  line-height:1.15;
+  letter-spacing:-.02em;
+  margin-bottom:16px;
+}
+h1 em{color:var(--green-mid);font-style:italic}
+.hero-sub{
+  font-size:1rem;color:rgba(255,255,255,.55);line-height:1.7;
+  max-width:520px;margin:0 auto 40px;font-weight:300;
+}
+
+/* ─── SEARCH CARD ────────────────────────────────────────────────────── */
+.search-card{
+  background:var(--dark2);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:16px;
+  padding:24px;
+  text-align:left;
+  box-shadow:var(--shadow-lg);
+  margin-bottom:-32px;
+  position:relative;z-index:2;
+}
+.search-label{
+  font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px;display:block;
+}
+.search-textarea{
+  width:100%;min-height:88px;resize:vertical;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:10px;
+  color:var(--white);
+  font-family:var(--font-sans);font-size:.95rem;line-height:1.6;
+  padding:14px 16px;
+  transition:border-color .2s,box-shadow .2s;
+  outline:none;
+}
+.search-textarea::placeholder{color:rgba(255,255,255,.25)}
+.search-textarea:focus{border-color:var(--green-mid);box-shadow:0 0 0 3px rgba(29,158,117,.15)}
+
+.search-row{display:flex;gap:10px;margin-top:14px;align-items:center}
+.cite-select{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);
+  color:var(--white);
+  font-family:var(--font-sans);font-size:.88rem;
+  padding:0 14px;height:46px;border-radius:10px;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A94A6' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+  padding-right:34px;cursor:pointer;outline:none;flex-shrink:0;
+  transition:border-color .2s;
+}
+.cite-select:focus{border-color:var(--green-mid)}
+.cite-select option{background:var(--dark2);color:var(--white)}
+.cite-select optgroup{background:var(--dark3);color:var(--muted);font-size:.75rem;font-weight:700;letter-spacing:.04em}
+
+.search-btn{
+  flex:1;height:46px;
+  background:linear-gradient(135deg,var(--green-mid),var(--green));
+  color:var(--white);
+  border:none;border-radius:10px;
+  font-family:var(--font-sans);font-size:.95rem;font-weight:600;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:opacity .2s,transform .15s,box-shadow .2s;
+  box-shadow:0 4px 16px rgba(15,110,86,.4);
+}
+.search-btn:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 6px 20px rgba(15,110,86,.5)}
+.search-btn:active{transform:translateY(0)}
+.search-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.search-btn svg{width:16px;height:16px}
+
+/* ─── MAIN CONTENT ───────────────────────────────────────────────────── */
+main{max-width:900px;margin:0 auto;padding:64px 24px 80px}
+
+/* ─── LOADING ────────────────────────────────────────────────────────── */
+.loading{display:none;text-align:center;padding:48px 0}
+.loading.show{display:block}
+.loading-steps{display:flex;flex-direction:column;gap:12px;align-items:center;margin-bottom:24px}
+.loading-step{
+  display:flex;align-items:center;gap:10px;
+  font-size:.9rem;color:var(--muted);
+  opacity:0;transform:translateY(8px);
+  transition:opacity .4s,transform .4s,color .4s;
+}
+.loading-step.active{opacity:1;transform:translateY(0);color:var(--green)}
+.loading-step.done{opacity:.5;transform:translateY(0);color:var(--muted)}
+.step-icon{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;flex-shrink:0;display:grid;place-items:center;font-size:.65rem}
+.loading-step.active .step-icon{border-color:var(--green);background:var(--green-lt)}
+.loading-step.done .step-icon::after{content:'✓';color:var(--green);font-weight:700}
+.loading-bar{
+  width:240px;height:3px;background:rgba(15,110,86,.15);
+  border-radius:2px;margin:0 auto;overflow:hidden;
+}
+.loading-bar-inner{
+  height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--green-mid));
+  border-radius:2px;transition:width .6s ease;
+}
+
+/* ─── STATS BAR ──────────────────────────────────────────────────────── */
+.stats-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:28px;flex-wrap:wrap;gap:12px;
+}
+.stats-bar-left{font-size:.85rem;color:var(--mid)}
+.stats-bar-left strong{color:var(--dark);font-weight:600}
+.stats-chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  font-size:.7rem;font-weight:600;letter-spacing:.04em;
+  padding:4px 10px;border-radius:20px;
+  border:1px solid;
+}
+.chip-green{color:var(--green);background:var(--green-lt);border-color:rgba(15,110,86,.2)}
+.chip-blue{color:var(--blue);background:var(--blue-lt);border-color:rgba(26,86,160,.2)}
+
+/* ─── PAPER CARD ─────────────────────────────────────────────────────── */
+.papers{display:flex;flex-direction:column;gap:20px}
+.paper-card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  opacity:0;transform:translateY(16px);
+  transition:opacity .5s,transform .5s,box-shadow .2s;
+}
+.paper-card.visible{opacity:1;transform:translateY(0)}
+.paper-card:hover{box-shadow:var(--shadow-lg)}
+
+.paper-header{
+  padding:20px 24px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;gap:16px;align-items:flex-start;
+}
+.paper-num{
+  flex-shrink:0;width:32px;height:32px;border-radius:8px;
+  background:var(--green-dk);color:var(--white);
+  font-family:var(--font-serif);font-size:1rem;
+  display:grid;place-items:center;margin-top:2px;
+}
+.paper-meta{flex:1;min-width:0}
+.paper-title{
+  font-family:var(--font-serif);font-size:1.05rem;
+  color:var(--dark);line-height:1.4;margin-bottom:8px;
+}
+.paper-byline{
+  font-size:.78rem;color:var(--muted);line-height:1.5;
+}
+.paper-byline span{color:var(--mid)}
+.study-badge{
+  flex-shrink:0;
+  font-size:.65rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 9px;border-radius:6px;
+  background:var(--green-lt);color:var(--green);border:1px solid rgba(15,110,86,.2);
+  white-space:nowrap;margin-top:2px;
+}
+
+.paper-sections{display:grid}
+.section-block{
+  padding:16px 24px;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.section-block:last-child{border-bottom:none}
+
+.section-label{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:8px;
+}
+.section-name{
+  font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  display:flex;align-items:center;gap:6px;
+}
+.section-name::before{
+  content:'';display:block;width:8px;height:8px;border-radius:2px;flex-shrink:0;
+}
+.section-citation .section-name{color:var(--blue)}
+.section-citation .section-name::before{background:var(--blue)}
+.section-summary .section-name{color:var(--green)}
+.section-summary .section-name::before{background:var(--green)}
+.section-paraphrase .section-name{color:var(--purple)}
+.section-paraphrase .section-name::before{background:var(--purple)}
+
+.section-text{
+  font-size:.875rem;line-height:1.75;color:var(--mid);
+}
+.section-citation .section-text{
+  font-family:var(--font-sans);font-size:.82rem;font-style:italic;
+  color:var(--dark);background:rgba(26,86,160,.04);
+  padding:10px 12px;border-radius:6px;border-left:3px solid var(--blue);
+}
+
+.copy-btn{
+  display:flex;align-items:center;gap:5px;
+  font-size:.72rem;font-weight:600;letter-spacing:.03em;
+  color:var(--muted);background:var(--surface);
+  border:1px solid var(--border);border-radius:6px;
+  padding:4px 10px;cursor:pointer;
+  transition:all .15s;flex-shrink:0;
+}
+.copy-btn:hover{color:var(--dark);border-color:var(--dark);background:var(--white)}
+.copy-btn.copied{color:var(--green);border-color:var(--green);background:var(--green-lt)}
+.copy-btn svg{width:11px;height:11px}
+
+/* ─── EMPTY STATE ────────────────────────────────────────────────────── */
+.empty-state{
+  text-align:center;padding:64px 24px;
+  display:none;
+}
+.empty-state.show{display:block}
+.empty-icon{
+  width:64px;height:64px;border-radius:16px;
+  background:var(--green-lt);margin:0 auto 20px;
+  display:grid;place-items:center;
+}
+.empty-icon svg{width:28px;height:28px;color:var(--green)}
+.empty-state h3{font-family:var(--font-serif);font-size:1.4rem;color:var(--dark);margin-bottom:8px}
+.empty-state p{font-size:.9rem;color:var(--muted);line-height:1.6;max-width:360px;margin:0 auto}
+
+/* ─── ERROR STATE ────────────────────────────────────────────────────── */
+.error-toast{
+  display:none;
+  background:var(--coral-lt);border:1px solid rgba(192,57,43,.2);
+  border-radius:10px;padding:14px 18px;margin-bottom:24px;
+  font-size:.875rem;color:var(--coral);
+}
+.error-toast.show{display:block}
+
+/* ─── FOOTER ─────────────────────────────────────────────────────────── */
+footer{
+  background:var(--dark);
+  border-top:1px solid rgba(255,255,255,.06);
+  padding:24px 32px;
+  text-align:center;
+  font-size:.75rem;color:rgba(255,255,255,.3);
+  letter-spacing:.03em;
+}
+footer strong{color:rgba(255,255,255,.5)}
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────────────── */
+@media(max-width:600px){
+  header{padding:0 16px}
+  .hero{padding:48px 16px 52px}
+  .search-card{padding:18px}
+  main{padding:48px 16px 60px}
+  .search-row{flex-direction:column}
+  .cite-select,.search-btn{width:100%}
+  .paper-header{flex-wrap:wrap;gap:12px}
+  .study-badge{margin-top:0}
+  .paper-sections{grid-template-columns:1fr}
+}
+
+/* ─── ANIMATIONS ─────────────────────────────────────────────────────── */
+@keyframes shimmer{
+  0%{background-position:-200% 0}
+  100%{background-position:200% 0}
+}
+.skeleton{
+  background:linear-gradient(90deg,var(--border) 25%,var(--surface) 50%,var(--border) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.4s infinite;
+  border-radius:6px;
+}
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─────────────────────────────────────────────────────────── -->
+<header>
+  <a href="#" class="logo">
+    <div class="logo-dot">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 12h6M12 9v6M4.5 12a7.5 7.5 0 1 1 15 0 7.5 7.5 0 0 1-15 0z"/>
+      </svg>
+    </div>
+    Med<span>Cite</span> AI
+  </a>
+  <div class="header-badge">Medical Research Assistant</div>
+</header>
+
+<!-- ─── HERO ───────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+
+    <h1>Research faster.<br/><em>Cite with precision.</em></h1>
+    <p class="hero-sub">
+      Enter your research topic. We search PubMed, Europe PMC, Semantic Scholar
+      and Scopus simultaneously — returning ranked papers with citations,
+      summaries, and paraphrased text for your literature review.
+    </p>
+
+    <!-- Search Card -->
+    <div class="search-card">
+      <label class="search-label" for="topicInput">Your research topic or paste a paragraph from your draft</label>
+      <textarea
+        id="topicInput"
+        class="search-textarea"
+        placeholder="e.g. Effect of metformin on cardiovascular outcomes in type 2 diabetes patients..."
+        rows="3"
+      ></textarea>
+      <div class="search-row">
+        <select id="citeStyle" class="cite-select" aria-label="Citation style">
+          <optgroup label="Most Common in Medicine">
+            <option value="APA">APA 7th Edition</option>
+            <option value="Vancouver">Vancouver</option>
+            <option value="AMA">AMA (American Medical Association)</option>
+            <option value="Harvard">Harvard</option>
+          </optgroup>
+          <optgroup label="Major Journals">
+            <option value="NEJM">NEJM Style</option>
+            <option value="Nature">Nature</option>
+            <option value="IEEE">IEEE</option>
+          </optgroup>
+          <optgroup label="Humanities / General">
+            <option value="MLA">MLA 9th Edition</option>
+            <option value="Chicago-Author-Date">Chicago (Author-Date)</option>
+            <option value="Chicago-Notes">Chicago (Notes-Bibliography)</option>
+          </optgroup>
+        </select>
+        <button id="searchBtn" class="search-btn" onclick="runSearch()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          Search Papers
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── MAIN ───────────────────────────────────────────────────────────── -->
+<main>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <div class="loading-steps" id="loadingSteps">
+      <div class="loading-step" id="step1"><div class="step-icon"></div> Searching 4 medical databases simultaneously…</div>
+      <div class="loading-step" id="step2"><div class="step-icon"></div> Ranking papers by relevance to your topic…</div>
+      <div class="loading-step" id="step3"><div class="step-icon"></div> Retrieving full paper text…</div>
+      <div class="loading-step" id="step4"><div class="step-icon"></div> Generating summaries and paraphrases…</div>
+      <div class="loading-step" id="step5"><div class="step-icon"></div> Formatting citations…</div>
+    </div>
+    <div class="loading-bar"><div class="loading-bar-inner" id="loadingBar"></div></div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-toast" id="errorToast"></div>
+
+  <!-- Empty state -->
+  <div class="empty-state show" id="emptyState">
+    <div class="empty-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+      </svg>
+    </div>
+    <h3>Your research starts here</h3>
+    <p>Enter a topic above and we'll search across four medical databases, returning ranked papers complete with citations, summaries, and paraphrased text.</p>
+  </div>
+
+  <!-- Stats bar (shown after results load) -->
+  <div class="stats-bar" id="statsBar" style="display:none">
+    <div class="stats-bar-left">Found <strong id="paperCount">0</strong> relevant papers</div>
+    <div class="stats-chips">
+      <span class="chip chip-green">PubMed NCBI</span>
+      <span class="chip chip-green">Europe PMC</span>
+      <span class="chip chip-blue">Semantic Scholar</span>
+      <span class="chip chip-blue">Scopus</span>
+    </div>
+  </div>
+
+  <!-- Papers grid -->
+  <div class="papers" id="papersGrid"></div>
+
+</main>
+
+<!-- ─── FOOTER ─────────────────────────────────────────────────────────── -->
+<footer>
+  <strong>MedCite AI</strong> &nbsp;·&nbsp; Searches PubMed · Europe PMC · Semantic Scholar · Scopus
+</footer>
+
+<script>
+// ─── CONFIGURATION ────────────────────────────────────────────────────────────
+// Paste your n8n webhook URL here when your workflow is ready.
+// Leave as empty string to use demo mode with sample data.
+const WEBHOOK_URL = "https://13me87ba.rpcld.co/webhook/ai research";
+
+// ─── DEMO DATA ────────────────────────────────────────────────────────────────
+const DEMO_PAPERS = [
+  {
+    title: "Cardiovascular Effects of Metformin in Type 2 Diabetes: A Systematic Review and Meta-Analysis of Randomised Controlled Trials",
+    authors: "Hernandez AV, Usman S, Yalcin K, et al.",
+    authors_short: "Hernandez et al.",
+    year: 2023,
+    journal: "The Lancet Diabetes & Endocrinology",
+    study_type: "Systematic Review",
+    doi: "10.1016/S2213-8587(23)00142-1",
+    citation: "Hernandez, A. V., Usman, S., & Yalcin, K. (2023). Cardiovascular effects of metformin in type 2 diabetes: A systematic review and meta-analysis of randomised controlled trials. The Lancet Diabetes & Endocrinology, 11(4), 289–304. https://doi.org/10.1016/S2213-8587(23)00142-1",
+    summary: "This systematic review synthesised evidence from 47 randomised controlled trials (n=21,430) examining the cardiovascular effects of metformin in adults with type 2 diabetes mellitus. Trials were pooled using random-effects meta-analysis, with cardiovascular outcomes as the primary endpoint. Metformin was associated with a statistically significant 18% reduction in major adverse cardiovascular events compared with placebo or active comparator (HR 0.82, 95% CI 0.74–0.91, p<0.001), with no significant heterogeneity across subgroups. The authors concluded that metformin confers meaningful cardioprotective benefit beyond glycaemic control, supporting its continued use as first-line therapy in high-cardiovascular-risk patients with type 2 diabetes.",
+    paraphrase: "Hernandez et al. (2023) demonstrated that metformin reduces major adverse cardiovascular events by 18% in patients with type 2 diabetes, a finding derived from a large-scale meta-analysis of 47 randomised trials encompassing over 21,000 participants (HR 0.82, 95% CI 0.74–0.91). These findings reinforce the positioning of metformin as a cardioprotective agent beyond its primary glucose-lowering mechanism."
+  },
+  {
+    title: "Glycaemic Variability and Cardiovascular Risk in Type 2 Diabetes: Evidence from the ADVANCE-ON Cohort Study",
+    authors: "Zoungas S, Chalmers J, Neal B, et al.",
+    authors_short: "Zoungas et al.",
+    year: 2022,
+    journal: "Diabetes Care",
+    study_type: "Cohort Study",
+    doi: "10.2337/dc22-0714",
+    citation: "Zoungas, S., Chalmers, J., & Neal, B. (2022). Glycaemic variability and cardiovascular risk in type 2 diabetes: Evidence from the ADVANCE-ON cohort study. Diabetes Care, 45(8), 1892–1901. https://doi.org/10.2337/dc22-0714",
+    summary: "This analysis of the ADVANCE-ON cohort (n=11,140 adults with type 2 diabetes; median follow-up 9.9 years) investigated the relationship between glycaemic variability, as measured by HbA1c coefficient of variation, and long-term cardiovascular mortality. Patients were stratified by glycaemic variability tertile and followed for incident cardiovascular events using Cox proportional hazards modelling. Higher glycaemic variability was independently associated with increased cardiovascular mortality (HR 1.34, 95% CI 1.18–1.52, p<0.0001) after adjustment for mean HbA1c, traditional cardiovascular risk factors, and baseline comorbidities. These findings suggest that glycaemic variability represents an underappreciated modifiable risk factor in type 2 diabetes management.",
+    paraphrase: "Zoungas et al. (2022) established that glycaemic variability, independent of mean HbA1c, significantly increases cardiovascular mortality risk in type 2 diabetes (HR 1.34, 95% CI 1.18–1.52), findings drawn from a long-term cohort study with nearly 12,000 participants followed for approximately a decade. This evidence positions glycaemic variability as a clinically meaningful therapeutic target beyond conventional glycaemic control strategies."
+  },
+  {
+    title: "SGLT2 Inhibitors Versus Metformin as Initial Pharmacotherapy in Type 2 Diabetes: A Network Meta-Analysis",
+    authors: "McGuire DK, Shih WJ, Cosentino F, et al.",
+    authors_short: "McGuire et al.",
+    year: 2023,
+    journal: "New England Journal of Medicine",
+    study_type: "Network Meta-Analysis",
+    doi: "10.1056/NEJMoa2219490",
+    citation: "McGuire, D. K., Shih, W. J., & Cosentino, F. (2023). SGLT2 inhibitors versus metformin as initial pharmacotherapy in type 2 diabetes: A network meta-analysis. New England Journal of Medicine, 388(12), 1094–1106. https://doi.org/10.1056/NEJMoa2219490",
+    summary: "This Bayesian network meta-analysis compared the efficacy and cardiovascular safety of SGLT2 inhibitors versus metformin as first-line pharmacotherapy in treatment-naïve adults with type 2 diabetes across 38 eligible trials (n=27,892). SGLT2 inhibitors demonstrated superior reduction in hospitalisation for heart failure (OR 0.67, 95% CrI 0.58–0.78) and renal composite outcomes (OR 0.71, 95% CrI 0.62–0.81) compared with metformin monotherapy. HbA1c reductions were comparable between agents (mean difference –0.08%, 95% CrI –0.18 to 0.02). The authors concluded that SGLT2 inhibitors may warrant consideration as an alternative or adjunct to metformin for patients at elevated cardiorenal risk.",
+    paraphrase: "McGuire et al. (2023) found through a large network meta-analysis that SGLT2 inhibitors offer superior cardiorenal protection compared with metformin in treatment-naïve type 2 diabetes patients, particularly in reducing heart failure hospitalisation (OR 0.67) and renal composite outcomes (OR 0.71), despite achieving equivalent glycaemic efficacy. These findings challenge the conventional hierarchy of diabetes pharmacotherapy initiation for patients with established cardiorenal comorbidities."
+  }
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let isLoading = false;
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function $(id){ return document.getElementById(id) }
+
+function showError(msg){
+  const el = $("errorToast");
+  el.textContent = "⚠️  " + msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 6000);
+}
+
+function copyText(text, btn){
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.innerHTML;
+    btn.classList.add("copied");
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied`;
+    setTimeout(() => { btn.classList.remove("copied"); btn.innerHTML = orig; }, 2000);
+  });
+}
+
+// ─── LOADING ANIMATION ────────────────────────────────────────────────────────
+let loadingTimer = null;
+function startLoading(){
+  $("loading").classList.add("show");
+  $("emptyState").classList.remove("show");
+  $("statsBar").style.display = "none";
+  $("papersGrid").innerHTML = "";
+  $("errorToast").classList.remove("show");
+
+  const steps = ["step1","step2","step3","step4","step5"];
+  const bar = $("loadingBar");
+  let i = 0;
+  steps.forEach(s => $( s).classList.remove("active","done"));
+  bar.style.width = "0%";
+
+  function advance(){
+    if(i < steps.length){
+      if(i>0) $(steps[i-1]).classList.replace("active","done");
+      $(steps[i]).classList.add("active");
+      bar.style.width = ((i+1)/steps.length*85) + "%";
+      i++;
+      loadingTimer = setTimeout(advance, 1400);
+    }
+  }
+  advance();
+}
+
+function stopLoading(){
+  clearTimeout(loadingTimer);
+  $("loadingBar").style.width = "100%";
+  setTimeout(() => $("loading").classList.remove("show"), 400);
+}
+
+// ─── RENDER PAPERS ────────────────────────────────────────────────────────────
+function renderPapers(papers){
+  const grid = $("papersGrid");
+  grid.innerHTML = "";
+  $("statsBar").style.display = "flex";
+  $("paperCount").textContent = papers.length;
+
+  papers.forEach((p, idx) => {
+    const card = document.createElement("div");
+    card.className = "paper-card";
+    card.innerHTML = `
+      <div class="paper-header">
+        <div class="paper-num">${idx + 1}</div>
+        <div class="paper-meta">
+          <div class="paper-title">${escHtml(p.title)}</div>
+          <div class="paper-byline">
+            <span>${escHtml(p.authors)}</span> &nbsp;·&nbsp;
+            <span>${p.year}</span> &nbsp;·&nbsp;
+            <span>${escHtml(p.journal)}</span>
+            ${p.doi ? ` &nbsp;·&nbsp; <a href="https://doi.org/${p.doi}" target="_blank" style="color:var(--green);text-decoration:none;font-size:.76rem">View paper ↗</a>` : ''}
+          </div>
+        </div>
+        <div class="study-badge">${escHtml(p.study_type || 'Paper')}</div>
+      </div>
+
+      <div class="paper-sections">
+        <div class="section-block section-citation">
+          <div class="section-label">
+            <span class="section-name">Citation (${escHtml(p.citation_style || 'APA')})</span>
+            <button class="copy-btn" onclick="copyText(${JSON.stringify(p.citation)}, this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy
+            </button>
+          </div>
+          <div class="section-text">${escHtml(p.citation)}</div>
+        </div>
+
+        <div class="section-block section-summary">
+          <div class="section-label">
+            <span class="section-name">Summary</span>
+            <button class="copy-btn" onclick="copyText(${JSON.stringify(p.summary)}, this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy
+            </button>
+          </div>
+          <div class="section-text">${escHtml(p.summary)}</div>
+        </div>
+
+        <div class="section-block section-paraphrase">
+          <div class="section-label">
+            <span class="section-name">Paraphrase — ready for your literature review</span>
+            <button class="copy-btn" onclick="copyText(${JSON.stringify(p.paraphrase)}, this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy
+            </button>
+          </div>
+          <div class="section-text">${escHtml(p.paraphrase)}</div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+    // Staggered reveal
+    setTimeout(() => card.classList.add("visible"), 80 * idx);
+  });
+}
+
+function escHtml(str){
+  if(!str) return '';
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+// ─── MAIN SEARCH ──────────────────────────────────────────────────────────────
+async function runSearch(){
+  const topic = $("topicInput").value.trim();
+  const citeStyle = $("citeStyle").value;
+  const btn = $("searchBtn");
+
+  if(!topic){
+    $("topicInput").focus();
+    $("topicInput").style.borderColor = "rgba(192,57,43,.6)";
+    setTimeout(() => $("topicInput").style.borderColor = "", 1500);
+    return;
+  }
+  if(isLoading) return;
+
+  isLoading = true;
+  btn.disabled = true;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Searching…`;
+  document.head.insertAdjacentHTML('beforeend','<style>@keyframes spin{to{transform:rotate(360deg)}}</style>');
+  startLoading();
+
+  // ── DEMO MODE ──
+  if(!WEBHOOK_URL){
+    await new Promise(r => setTimeout(r, 7000)); // simulate real timing
+    stopLoading();
+    const demo = DEMO_PAPERS.map(p => ({...p, citation_style: citeStyle}));
+    renderPapers(demo);
+    isLoading = false;
+    btn.disabled = false;
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Search Papers`;
+    return;
+  }
+
+  // ── LIVE MODE ──
+  try {
+    const res = await fetch(WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic, citation_style: citeStyle })
+    });
+    if(!res.ok) throw new Error(`Server error: ${res.status}`);
+    const data = await res.json();
+    stopLoading();
+    const papers = Array.isArray(data) ? data : data.papers || [];
+    if(!papers.length){
+      showError("No papers returned. Try a more specific medical topic.");
+      $("emptyState").classList.add("show");
+    } else {
+      renderPapers(papers.map(p => ({...p, citation_style: citeStyle})));
+    }
+  } catch(err){
+    stopLoading();
+    showError("Could not reach the search service. Please try again.");
+    $("emptyState").classList.add("show");
+    console.error(err);
+  }
+
+  isLoading = false;
+  btn.disabled = false;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Search Papers`;
+}
+
+// Enter key to search
+$("topicInput").addEventListener("keydown", e => {
+  if(e.key === "Enter" && (e.metaKey || e.ctrlKey)) runSearch();
+});
+</script>
+</body>
+</html>
